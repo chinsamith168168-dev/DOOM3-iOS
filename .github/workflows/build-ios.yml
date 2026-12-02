@@ -22,7 +22,13 @@ jobs:
           submodules: recursive
 
       - name: Check Xcode
-        run: xcodebuild -version
+        run: |
+          xcodebuild -version
+
+      - name: Prepare Game Directory
+        run: |
+          mkdir -p "$HOME/Library/Application Support/dhewm3/base"
+          ls -ld "$HOME/Library/Application Support/dhewm3/base"
 
       - name: Build DOOM3
         run: |
@@ -54,3 +60,4 @@ jobs:
         with:
           name: DOOM3-iOS15
           path: DOOM3-iOS15-unsigned.ipa
+          if-no-files-found: error
