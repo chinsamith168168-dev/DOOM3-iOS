@@ -1,0 +1,56 @@
+
+name: Build DOOM3 iOS 15
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - ios15-build
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Check Xcode
+        run: xcodebuild -version
+
+      - name: Build DOOM3
+        run: |
+          xcodebuild \
+            -project DOOM3-iOS.xcodeproj \
+            -scheme DOOM3-iOS \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            ARCHS=arm64 \
+            IPHONEOS_DEPLOYMENT_TARGET=15.0 \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Create IPA
+        run: |
+          mkdir -p Payload
+          APP=$(find build/Build/Products/Release-iphoneos \
+            -maxdepth 1 -name "*.app" -print -quit)
+          test -n "$APP"
+          cp -R "$APP" Payload/
+          zip -qry DOOM3-iOS15-unsigned.ipa Payload
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: DOOM3-iOS15
+          path: DOOM3-iOS15-unsigned.ipa
